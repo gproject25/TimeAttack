@@ -1,25 +1,29 @@
+## AI Agent 활용
+
+반복적인 테스트 코드 작성을 AI 에이전트(Claude Code)에 맡기고, 개발자는 무엇을 테스트할지 설계하고 검토하는 데 집중합니다.
+GitHub 이슈와 라벨만으로 **테스트 계획 → 사람 검토 → 테스트 작성 → 테스트 실행 → PR 생성**까지 자동으로 진행됩니다.
+
+저희는 에이전트를 도입하여 다음과 같은 성과를 얻었습니다:
+
+- **시간 단축**: Mock 설정, 예외 검증처럼 반복적인 테스트 작성을 에이전트가 전부 담당
+- **엣지 케이스 검증**: 코드의 모든 분기를 분석해 사람이 놓치기 쉬운 경계값까지 계획
+- **버그 발견**: 계획 단계에서 테스트 작성 전에 버그 후보를 먼저 알려 줌
+
+| 테스트 대상                                  | 수동 작성    | AI 에이전트 (계획 + 작성·테스트)      | 단축       |
+|-----------------------------------------|----------|----------------------------|----------|
+| `OrderService.createOrder()`            | 약 20~30분 | 1m 39s + 3m 19s (약 5분)     | 약 75~83% |
+| `AdminDashboardService.findDashboard()` | 약 20~30분 | 1m 18s + 3m 30s (약 4분 48초) | 약 76~84% |
+| `WebhookService.processWebhook()`       | 약 20~30분 | 1m 27s + 3m 19s (약 4분 46초) | 약 76~84% |
+| `AdminProductService.deleteProduct()`   | 약 20~30분 | 1m 27s + 2m 31s (약 4분)     | 약 80~87% |
 
 
-[타임어택] git 협업 흐름으로 자기소개 페이지 만들기
+### 동작 흐름
 
-Repository 구조:
-    - README.md
-    - members
-        - about.md
-        - skills.md
-        - goals.md
-        - tmi.md
-
-
-
-작업 단위 브랜치 계획
-1. feature/readme
-2. feature/about: 간단한 자기소개 (members/about.md)
-3. feature/skills: 관심 있는 기술 (members/skills.md)
-4. feature/goals: 단기/장기 목표 (members/goals.md)
-5. feature/TMI: 취미활동 (members/TMI.md)
-
-각 작업은 독립적인 브랜치에서 진행됩니다 (ex: feature/skills -> 기술 작성). 도전기능: 충돌 해결!
-
-작업이 완료될 때마다 Pull Request를 생성하여 순차적으로 병합할 예정
-
+```mermaid
+flowchart LR
+    A["🧪 테스트 요청 이슈 작성<br/>(대상 · 정책 / 기대 동작)"] -->|agent-test-plan 라벨| B["test-planner<br/>케이스 표를 이슈 댓글로 작성"]
+    B --> C["👤 개발자 검토<br/>❓ / ⚠️ 항목 답변"]
+    C -->|agent-test-approved 라벨| D["test-writer<br/>테스트 작성 · 실행"]
+    D --> E["PR 생성<br/>테스트 코드 + 작업 로그"]
+    E --> F["👤 리뷰 후 develop 머지"]
+```
